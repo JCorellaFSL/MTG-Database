@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* MTG-specific styles */
+@layer base {
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer components {
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02];
+  }
+  
+  .mana-symbol {
+    @apply inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold;
+  }
+  
+  .mana-white {
+    @apply bg-mtg-white text-black;
+  }
+  
+  .mana-blue {
+    @apply bg-mtg-blue text-white;
+  }
+  
+  .mana-black {
+    @apply bg-mtg-black text-white;
+  }
+  
+  .mana-red {
+    @apply bg-mtg-red text-white;
+  }
+  
+  .mana-green {
+    @apply bg-mtg-green text-white;
+  }
+  
+  .mana-colorless {
+    @apply bg-mtg-colorless text-black;
+  }
+  
+  .deck-zone {
+    @apply min-h-32 p-4 border-2 border-dashed border-base-300 rounded-lg transition-colors;
+  }
+  
+  .deck-zone.drag-over {
+    @apply border-primary bg-primary/10;
+  }
+  
+  .ai-chat {
+    @apply bg-base-200 rounded-lg p-4 max-h-96 overflow-y-auto;
+  }
+  
+  .ai-message {
+    @apply mb-3 p-3 rounded-lg;
+  }
+  
+  .ai-message.user {
+    @apply bg-primary text-primary-content ml-8;
+  }
+  
+  .ai-message.assistant {
+    @apply bg-base-300 mr-8;
+  }
+}
