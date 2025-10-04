@@ -6,9 +6,9 @@ A comprehensive Magic: The Gathering application combining card database managem
 ## Technology Stack
 
 ### **Hybrid Architecture: Tauri + React + Python**
-- **Frontend**: Tauri + React + TypeScript + DaisyUI
+- **Frontend**: Tauri + React + TypeScript + Chakra UI
   - Native desktop performance with modern web UI
-  - Beautiful, responsive components with MTG theming
+  - Beautiful, accessible components with MTG theming
   - Drag-and-drop deck building interface
 - **Backend**: Python + FastAPI + SQLAlchemy
   - High-performance async API server
@@ -18,10 +18,23 @@ A comprehensive Magic: The Gathering application combining card database managem
 - **Communication**: REST API between frontend and backend
 - **AI Integration**: OpenAI API / Anthropic Claude API with Python SDKs
 - **Additional Libraries**: 
-  - Frontend: `axios`, `react-dnd`, `recharts`, `lucide-react`
+  - Frontend: `@chakra-ui/react`, `axios`, `react-dnd`, `recharts`, `lucide-react`, `framer-motion`
   - Backend: `httpx`, `pandas`, `uvicorn`, `pydantic`
 
 ## Development Phases
+
+### **Progress Tracker**
+- ✅ **Phase 0:** Foundation & Setup - **COMPLETE**
+- ✅ **Phase 1:** Card Database & Search - **COMPLETE**
+- 🟡 **Phase 2:** Deck Builder & Analyzer - **IN PROGRESS (60%)**
+  - Backend: 95% complete
+  - Frontend: 5% complete
+- ⏳ **Phase 3:** Collection Manager - Pending
+- ⏳ **Phase 4:** LLM Integration - Pending
+- ⏳ **Phase 5:** Autonomous Generation - Pending
+- ⏳ **Phase 6:** Polish & Deployment - Pending
+
+---
 
 ### Phase 0: Foundation & Setup
 - **Duration**: 1-2 weeks
@@ -72,7 +85,7 @@ MTG Master Suite - Hybrid Architecture
 ┌─────────────────────────────────────┐
 │  Tauri Frontend (React + TypeScript) │
 │  ┌─────────────────────────────────┐ │
-│  │ UI Components (DaisyUI)         │ │
+│  │ UI Components (Chakra UI)       │ │
 │  │ ├── Card Search Interface      │ │
 │  │ ├── Deck Builder (Drag & Drop) │ │
 │  │ ├── Collection Manager         │ │

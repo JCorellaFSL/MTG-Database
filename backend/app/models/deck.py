@@ -42,7 +42,7 @@ class Deck(Base):
     average_cmc = Column(Integer, default=0)
     
     # Ownership and timestamps
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Nullable for now, will require auth later
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -56,17 +56,17 @@ class Deck(Base):
     @property
     def main_deck_cards(self) -> List['DeckCard']:
         """Get main deck cards only."""
-        return [dc for dc in self.deck_cards if dc.zone == "main"]
+        return [dc for dc in self.deck_cards if not dc.is_sideboard]
     
     @property
     def sideboard_cards(self) -> List['DeckCard']:
         """Get sideboard cards only."""
-        return [dc for dc in self.deck_cards if dc.zone == "sideboard"]
+        return [dc for dc in self.deck_cards if dc.is_sideboard]
     
-    def get_card_quantity(self, card_id: str, zone: str = "main") -> int:
+    def get_card_quantity(self, card_id: str, is_sideboard: bool = False) -> int:
         """Get quantity of a specific card in the deck."""
         for deck_card in self.deck_cards:
-            if deck_card.card_id == card_id and deck_card.zone == zone:
+            if deck_card.card_id == card_id and deck_card.is_sideboard == is_sideboard:
                 return deck_card.quantity
         return 0
     
@@ -154,7 +154,7 @@ class DeckCard(Base):
     card_id = Column(String, ForeignKey("cards.id"), nullable=False)
     
     quantity = Column(Integer, nullable=False, default=1)
-    zone = Column(String, nullable=False, default="main")  # "main" or "sideboard"
+    is_sideboard = Column(Boolean, nullable=False, default=False)  # False for main deck, True for sideboard
     
     # Timestamps
     added_at = Column(DateTime, default=datetime.utcnow)
@@ -165,7 +165,7 @@ class DeckCard(Base):
     
     # Indexes for performance
     __table_args__ = (
-        Index('idx_deck_card_lookup', 'deck_id', 'card_id', 'zone'),
+        Index('idx_deck_card_lookup', 'deck_id', 'card_id', 'is_sideboard'),
     )
     
     def __repr__(self):
@@ -178,7 +178,7 @@ class DeckCard(Base):
             "deck_id": self.deck_id,
             "card_id": self.card_id,
             "quantity": self.quantity,
-            "zone": self.zone,
+            "is_sideboard": self.is_sideboard,
             "card": self.card.to_dict() if self.card else None,
             "added_at": self.added_at.isoformat() if self.added_at else None,
         }

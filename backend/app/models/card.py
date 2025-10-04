@@ -25,6 +25,18 @@ class Card(Base):
     id = Column(String, primary_key=True, index=True)  # Scryfall ID
     oracle_id = Column(String, index=True)  # Oracle ID for all printings
     name = Column(String, nullable=False, index=True)
+    lang = Column(String, default="en")  # Language code
+    
+    # Additional IDs for cross-platform compatibility
+    multiverse_ids = Column(JSON)  # Multiverse IDs
+    mtgo_id = Column(Integer)  # MTGO ID
+    mtgo_foil_id = Column(Integer)  # MTGO Foil ID
+    arena_id = Column(Integer)  # Arena ID
+    tcgplayer_id = Column(Integer)  # TCGPlayer ID
+    
+    # URIs and links
+    uri = Column(String)  # Scryfall API URI
+    scryfall_uri = Column(String)  # Scryfall web page
     
     # Basic properties
     mana_cost = Column(String)  # {3}{R}{R}
@@ -42,27 +54,71 @@ class Card(Base):
     toughness = Column(String)  # "4", "*", "1+*"
     
     # Set information
+    set_id = Column(String)  # Set UUID
     set_code = Column(String, index=True)  # "DOM"
     set_name = Column(String)  # "Dominaria"
+    set_type = Column(String)  # Set type (core, expansion, etc.)
+    set_uri = Column(String)  # API URI for set
+    set_search_uri = Column(String)  # Search URI for set
+    scryfall_set_uri = Column(String)  # Web page for set
     collector_number = Column(String)  # "123"
     rarity = Column(String, index=True)  # "rare", "mythic", etc.
+    digital = Column(Boolean, default=False)  # Digital-only card
     
     # Images and layout
     image_uris = Column(JSON)  # Various image URLs
+    image_status = Column(String)  # Image status (missing, lowres, highres)
+    highres_image = Column(Boolean, default=False)  # Has high-res scan
     card_faces = Column(JSON)  # For double-faced cards
     layout = Column(String)  # "normal", "transform", "split", etc.
     
-    # Legality
+    # Legality and games
     legalities = Column(JSON)  # Format legality dict
+    games = Column(JSON)  # Available on platforms (paper, mtgo, arena)
+    reserved = Column(Boolean, default=False)  # Reserved list card
+    
+    # Card versions and treatments
+    foil = Column(Boolean, default=False)  # Available in foil
+    nonfoil = Column(Boolean, default=True)  # Available in nonfoil
+    finishes = Column(JSON)  # Available finishes
+    oversized = Column(Boolean, default=False)  # Oversized card
+    promo = Column(Boolean, default=False)  # Promotional card
+    reprint = Column(Boolean, default=False)  # Is a reprint
+    variation = Column(Boolean, default=False)  # Is a variation
     
     # Pricing (cached from external APIs)
     prices = Column(JSON)  # Price data from various sources
     price_updated_at = Column(DateTime)
     
-    # Metadata
+    # Additional card details
+    flavor_text = Column(Text)  # Flavor text
+    artist = Column(String)  # Artist name
+    artist_ids = Column(JSON)  # Artist IDs
+    illustration_id = Column(String)  # Illustration UUID
+    border_color = Column(String)  # Border color (black, white, borderless, etc.)
+    frame = Column(String)  # Frame version
+    security_stamp = Column(String)  # Security stamp (oval, triangle, etc.)
+    full_art = Column(Boolean, default=False)  # Full art card
+    textless = Column(Boolean, default=False)  # Textless card
+    booster = Column(Boolean, default=False)  # Available in boosters
+    story_spotlight = Column(Boolean, default=False)  # Story spotlight card
+    
+    # Card back
+    card_back_id = Column(String)  # Card back UUID
+    
+    # Rankings and popularity
+    edhrec_rank = Column(Integer)  # EDHREC ranking
+    penny_rank = Column(Integer)  # Penny Dreadful ranking
+    
+    # Preview information
+    preview = Column(JSON)  # Preview information
+    
+    # Metadata and URIs
     released_at = Column(DateTime)
-    scryfall_uri = Column(String)
-    rulings_uri = Column(String)
+    rulings_uri = Column(String)  # Rulings API URI
+    prints_search_uri = Column(String)  # Search URI for all printings
+    related_uris = Column(JSON)  # Related URIs
+    purchase_uris = Column(JSON)  # Purchase URIs
     
     # Timestamps
     created_at = Column(DateTime, default=datetime.utcnow)

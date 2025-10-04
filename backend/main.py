@@ -20,7 +20,7 @@ import uvicorn
 
 from app.core.config import get_settings
 from app.core.database import init_db
-from app.api import cards, decks, collection, ai
+from app.api import cards, decks, collection, ai, users, sets, saved_searches
 
 # Global settings
 settings = get_settings()
@@ -85,9 +85,12 @@ async def health_check():
     }
 
 # Include API routers
+app.include_router(users.router, prefix="/api/users", tags=["users"])
 app.include_router(cards.router, prefix="/api/cards", tags=["cards"])
+app.include_router(sets.router, prefix="/api/sets", tags=["sets"])
 app.include_router(decks.router, prefix="/api/decks", tags=["decks"])
 app.include_router(collection.router, prefix="/api/collection", tags=["collection"])
+app.include_router(saved_searches.router, prefix="/api/saved-searches", tags=["saved-searches"])
 app.include_router(ai.router, prefix="/api/ai", tags=["ai"])
 
 # Global exception handler

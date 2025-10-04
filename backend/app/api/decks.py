@@ -14,6 +14,8 @@ from pydantic import BaseModel
 from ..core.database import get_db
 from ..models.deck import Deck, DeckCard
 from ..models.card import Card
+from ..services.deck_analyzer import DeckAnalyzer, analyze_deck
+from ..utils.format_legality import FormatLegalityChecker
 
 router = APIRouter()
 
@@ -353,3 +355,123 @@ async def get_deck_stats(deck_id: str, db: AsyncSession = Depends(get_db)):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error calculating deck stats: {str(e)}")
+
+@router.get("/{deck_id}/analysis")
+async def get_comprehensive_analysis(deck_id: int, db: AsyncSession = Depends(get_db)):
+    """
+    Get comprehensive deck analysis including mana curve, colors, types, and suggestions.
+    
+    - **deck_id**: The ID of the deck
+    """
+    try:
+        analysis = await analyze_deck(deck_id, db)
+        
+        if not analysis:
+            raise HTTPException(status_code=404, detail="Deck not found")
+        
+        return analysis
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error analyzing deck: {str(e)}")
+
+@router.get("/{deck_id}/validate/{format_name}")
+async def validate_deck_format(
+    deck_id: int,
+    format_name: str,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Validate deck against a specific format.
+    
+    - **deck_id**: The ID of the deck
+    - **format_name**: Format to validate against (standard, modern, commander, etc.)
+    """
+    try:
+        result = await db.execute(
+            select(Deck)
+            .options(selectinload(Deck.deck_cards).selectinload(DeckCard.card))
+            .where(Deck.id == deck_id)
+        )
+        deck = result.scalar_one_or_none()
+        
+        if not deck:
+            raise HTTPException(status_code=404, detail="Deck not found")
+        
+        analyzer = DeckAnalyzer(deck)
+        validation_result = analyzer.validate_format(format_name)
+        
+        return {
+            "deck_id": deck_id,
+            "format": format_name,
+            **validation_result
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error validating deck: {str(e)}")
+
+@router.get("/{deck_id}/mana-curve")
+async def get_mana_curve(deck_id: int, db: AsyncSession = Depends(get_db)):
+    """
+    Get detailed mana curve data for deck.
+    
+    - **deck_id**: The ID of the deck
+    """
+    try:
+        result = await db.execute(
+            select(Deck)
+            .options(selectinload(Deck.deck_cards).selectinload(DeckCard.card))
+            .where(Deck.id == deck_id)
+        )
+        deck = result.scalar_one_or_none()
+        
+        if not deck:
+            raise HTTPException(status_code=404, detail="Deck not found")
+        
+        analyzer = DeckAnalyzer(deck)
+        
+        return {
+            "deck_id": deck_id,
+            "mana_curve": analyzer.get_mana_curve(),
+            "average_cmc": analyzer.get_average_cmc()
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error calculating mana curve: {str(e)}")
+
+@router.get("/{deck_id}/colors")
+async def get_color_analysis(deck_id: int, db: AsyncSession = Depends(get_db)):
+    """
+    Get detailed color distribution and mana base analysis.
+    
+    - **deck_id**: The ID of the deck
+    """
+    try:
+        result = await db.execute(
+            select(Deck)
+            .options(selectinload(Deck.deck_cards).selectinload(DeckCard.card))
+            .where(Deck.id == deck_id)
+        )
+        deck = result.scalar_one_or_none()
+        
+        if not deck:
+            raise HTTPException(status_code=404, detail="Deck not found")
+        
+        analyzer = DeckAnalyzer(deck)
+        
+        return {
+            "deck_id": deck_id,
+            "color_distribution": analyzer.get_color_distribution(),
+            "land_analysis": analyzer.get_land_analysis(),
+            "mana_base_suggestions": analyzer.get_mana_base_suggestions()
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error analyzing colors: {str(e)}")

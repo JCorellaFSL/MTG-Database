@@ -92,20 +92,27 @@ Each phase has detailed constellation documents (`ROADMAP_PHASE_X_*.md`) with sp
 
 ```
 MTG/
-├── src/mtg_master/          # Main application package
-│   ├── core/                # Core business logic
-│   ├── ui/                  # User interface components
-│   ├── data/                # Database and API management
-│   ├── ai/                  # LLM integration and AI features
-│   └── utils/               # Utilities and configuration
-├── tests/                   # Test suite
-│   ├── unit/                # Unit tests
-│   └── integration/         # Integration tests
-├── data/                    # Application data storage
-├── docs/                    # Documentation
-├── requirements.txt         # Python dependencies
-├── main.py                  # Application entry point
-└── ROADMAP*.md             # Development roadmaps
+├── backend/                 # Python FastAPI backend
+│   ├── app/                # Application code
+│   │   ├── api/           # REST API endpoints
+│   │   ├── core/          # Configuration and database
+│   │   ├── models/        # SQLAlchemy models
+│   │   ├── services/      # Business logic
+│   │   └── utils/         # Utilities
+│   ├── scripts/           # Utility scripts
+│   ├── tests/             # Backend tests
+│   ├── main.py            # FastAPI entry point
+│   └── requirements.txt   # Python dependencies
+├── frontend/               # Tauri + React frontend
+│   ├── src/               # React application
+│   │   ├── components/   # React components
+│   │   ├── services/     # API clients
+│   │   └── theme.ts      # Chakra UI theme
+│   ├── src-tauri/        # Tauri configuration
+│   └── package.json      # Node dependencies
+├── data/                  # Application data storage
+├── docs/                  # Documentation
+└── ROADMAP*.md           # Development roadmaps
 ```
 
 ## 🤝 Contributing

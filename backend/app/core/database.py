@@ -73,6 +73,8 @@ async def init_db() -> None:
     from app.models.deck import Deck, DeckCard
     from app.models.collection import Collection, CollectionCard
     from app.models.user import User
+    from app.models.mtg_set import MTGSet
+    from app.models.saved_search import SavedSearch
     
     # Create all tables
     async with engine.begin() as conn:
